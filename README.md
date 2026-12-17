@@ -9,8 +9,7 @@ It reads the `Authentication-Results` header your mail provider stamps on each m
 - Messages without that header get no badge.
 - The message body is passed through untouched.
 
-![Screenshot: Mail Auth Badge showing a DMARC warning banner](docs/screenshot.png)
-<!-- TODO: add docs/screenshot.png (a message with the badge + banner, Details popover open) -->
+![Mail showing "Security: Signed (SPF ✓ · DKIM ✓ · DMARC ✓)" in the message header](docs/screenshot.png)
 
 ## Requirements
 
