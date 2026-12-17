@@ -1,2 +1,9 @@
 build/
 .DS_Store
+
+# signing material: never commit
+*.key
+*.csr
+*.cer
+*.p12
+*.pem

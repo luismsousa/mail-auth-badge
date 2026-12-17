@@ -11,14 +11,25 @@ It reads the `Authentication-Results` header your mail provider stamps on each m
 
 ![Mail showing "Security: Signed (SPF ✓ · DKIM ✓ · DMARC ✓)" in the message header](docs/screenshot.png)
 
-## Requirements
+## Download (no build needed)
+
+1. Download `MailAuthBadge-<version>.zip` from the latest release on the **Releases** page.
+2. Unzip it and move `MailAuthBadge.app` to `/Applications` (or `~/Applications`).
+3. Open it once. It's signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper warnings.
+4. Quit Mail (⌘Q), reopen it, and enable it under **Mail → Settings → Extensions → Mail Auth Badge** (Message Security).
+
+Requires macOS 13 or later, on Apple silicon or Intel. To remove it, turn it off in Mail's settings and delete the app.
+
+## Build from source
+
+### Requirements
 
 - macOS 13+, Xcode installed (`xcode-select -p` should point into `Xcode.app`).
 - An **Apple Development** signing certificate (free Apple ID is enough). Mail did not list an ad-hoc signed extension for me.
   Xcode → Settings → Accounts → your Apple ID → Manage Certificates → **+** → Apple Development.
 - Apple's **WWDR G3** intermediate certificate in your login keychain. If `security find-identity -v -p codesigning` says `0 valid identities`, download `AppleWWDRCAG3.cer` from <https://www.apple.com/certificateauthority/> and double-click it.
 
-## Install
+### Install
 
 ```sh
 security find-identity -v -p codesigning     # copy the 40-char hash of your Apple Development identity
@@ -28,6 +39,16 @@ make install SIGN_ID=<that hash>
 Then quit Mail (⌘Q), reopen it, and enable it under **Mail → Settings → Extensions → Mail Auth Badge** (Message Security).
 
 `make test` runs the parser self-check, `make uninstall` removes everything, `make clean` deletes `build/`.
+
+### Release (maintainers)
+
+`make release` builds a universal binary, signs it with a **Developer ID Application** certificate using the hardened runtime, notarizes it, staples the ticket, and writes `build/MailAuthBadge-<version>.zip`. The version comes from `CFBundleShortVersionString` in `Host/Info.plist`. Before the first release, store notary credentials once:
+
+```sh
+xcrun notarytool store-credentials mail-auth-badge --apple-id <Apple ID> --team-id <Team ID>
+```
+
+Override `DEV_ID` (identity name or hash) or `NOTARY_PROFILE` if yours differ.
 
 ## Limits
 

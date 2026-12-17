@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIdentifier</key><string>local.mailauthbadge.extension</string>
+	<key>CFBundleIdentifier</key><string>org.iitcloud.mailauthbadge.extension</string>
 	<key>CFBundleName</key><string>MailAuthBadgeExtension</string>
 	<key>CFBundleDisplayName</key><string>Mail Auth Badge</string>
 	<key>CFBundleExecutable</key><string>MailAuthBadgeExtension</string>
