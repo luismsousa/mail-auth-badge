@@ -12,18 +12,18 @@ final class SecurityHandler: NSObject, MEMessageSecurityHandler {
 
     func decodedMessage(forMessageData data: Data) -> MEDecodedMessage? {
         let r = AuthResults(rawMessage: data)
+        // MailKit contract: return nil quickly when the extension isn't needed. Messages without an
+        // Authentication-Results header (e.g. Exchange) are passed over, not decoded with an empty signer list.
+        guard r.hasData, let from = r.from, !from.isEmpty else { return nil }
         let ctx = try? JSONEncoder().encode(r)
-        // No Authentication-Results header -> no signer, so Mail shows no "signed" badge.
-        let signers = r.hasData ? [MEMessageSigner(
-            emailAddresses: [MEEmailAddress(rawString: r.from ?? "unknown@invalid")],
-            signatureLabel: r.summary, context: ctx)] : []
-        // A signingError turns the Mail badge into a warning.
-        let err: NSError? = r.hasData && !r.allPass
-            ? NSError(domain: "MailAuthBadge", code: 1, userInfo: [NSLocalizedDescriptionKey: r.summary]) : nil
-        let info = MEMessageSecurityInformation(signers: signers, isEncrypted: false, signingError: err, encryptionError: nil)
+        let signers = [MEMessageSigner(
+            emailAddresses: [MEEmailAddress(rawString: from)],
+            signatureLabel: r.summary, context: ctx)]
+        // Never set signingError: Mail's CertificateBanner hits a fatal error ("banner view without a
+        // valid error") on a custom NSError and crashes Mail. Failures show via the label + banner below.
+        let info = MEMessageSecurityInformation(signers: signers, isEncrypted: false, signingError: nil, encryptionError: nil)
         let banner = r.allPass ? nil
-            : MEDecodedMessageBanner(title: r.hasData ? r.summary : "No Authentication-Results header",
-                                     primaryActionTitle: "Details", dismissable: true)
+            : MEDecodedMessageBanner(title: r.summary, primaryActionTitle: "Details", dismissable: true)
         // Pass the original bytes back: rawData nil means an empty body.
         return MEDecodedMessage(data: data, securityInformation: info, context: ctx, banner: banner)
     }

@@ -5,7 +5,7 @@ An Apple Mail extension (MailKit) that shows whether a received message passed *
 It reads the `Authentication-Results` header your mail provider stamps on each message (RFC 8601). It does no DNS lookups of its own.
 
 - Messages with an `Authentication-Results` header get Mail's signature badge, labelled like `SPF ✓ · DKIM ✓ · DMARC ✗ (fail)`.
-- If any check isn't a pass, the badge turns into a warning and a banner with a **Details** button shows the raw clauses.
+- If any check isn't a pass, the label shows which one failed and a banner with a **Details** button shows the raw clauses.
 - Messages without that header get no badge.
 - The message body is passed through untouched.
 
